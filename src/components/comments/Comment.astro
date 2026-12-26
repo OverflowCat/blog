@@ -91,7 +91,9 @@ const browser = browserIcon(ua?.browser as SupportedBrowser ?? "Unknown") ?? "";
 
 <style lang="less" is:global>
   span.ua {
-    @apply bg-gray-200 m-auto vertical-mid rounded-md m-inline-1 p-inline-1 text-sm;
+    @apply m-auto vertical-mid rounded-md m-inline-1 p-inline-1 text-sm;
+    background-color: var(--bg-secondary);
+    color: var(--text-color);
     svg {
       padding-block-start: 2px;
     }

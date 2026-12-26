@@ -1,29 +1,43 @@
-import { getCollection } from "astro:content";
-type ArrayElement<ArrayType extends readonly unknown[]> =
-  ArrayType extends readonly (infer ElementType)[] ? ElementType : never;
-const rawComments = await getCollection("comments");
-type RawComment = ArrayElement<typeof rawComments>;
-// export type Slug<T extends File> = T extends `${infer FolderPath}/${infer FileName}` ? FolderPath : never;
-function getPath(id: RawComment["id"]) {
+import { getCollection, type CollectionEntry } from "astro:content";
+
+export type TransformedComment = CollectionEntry<"comments"> & { slug: string };
+
+function getCommentSlug(id: string) {
   return id.split("/").slice(0, -1).join("/");
 }
 
-const comments = rawComments
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .map((x) => {
-    const slug = getPath(x.id);
-    return {
-      ...x,
-      slug,
-    };
-  });
+async function loadComments(slug?: string): Promise<TransformedComment[]> {
+  const entries = await getCollection(
+    "comments",
+    slug === undefined ? undefined : (entry) => getCommentSlug(entry.id) === slug,
+  );
+  return entries
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+    .map((entry) => ({ ...entry, slug: slug ?? getCommentSlug(entry.id) }));
+}
 
-export type TransformedComment = ArrayElement<typeof comments>;
+async function loadCommentIndex() {
+  const all = await loadComments();
+  return { all, bySlug: Map.groupBy(all, (comment) => comment.slug) };
+}
 
-export const getComments = (slug: string) => {
-  return comments.filter((x) => x.slug === slug);
-};
+let cachedCommentIndex: ReturnType<typeof loadCommentIndex> | undefined;
 
-export const getAllComments = () => {
-  return comments;
-};
+function getCommentIndex() {
+  return (cachedCommentIndex ??= loadCommentIndex().catch((error) => {
+    cachedCommentIndex = undefined;
+    throw error;
+  }));
+}
+
+export async function getComments(slug: string) {
+  if (import.meta.env.DEV) return loadComments(slug);
+  const { bySlug } = await getCommentIndex();
+  return bySlug.get(slug)?.slice() ?? [];
+}
+
+export async function getAllComments() {
+  if (import.meta.env.DEV) return loadComments();
+  const { all } = await getCommentIndex();
+  return all.slice();
+}

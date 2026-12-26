@@ -34,7 +34,7 @@ const classes = frontmatter?.resizable !== false ? ["resizable"] : [];
 
 // Get comments for this page
 const slug = Astro.url.pathname.replace(/^\/|\/$/g, "");
-const comments = getComments(slug);
+const comments = await getComments(slug);
 
 // Generate TOC tree from headings
 const tocTree = headings && headings.length > 0 ? genTocTree(headings) : null;

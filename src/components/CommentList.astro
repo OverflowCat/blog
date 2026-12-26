@@ -5,7 +5,7 @@ import { getBlogPosts } from "@/scripts/post";
 import "@/styles/a.less";
 import { render } from "astro:content";
 
-const comments = getAllComments().slice(0, 7);
+const comments = (await getAllComments()).slice(0, 7);
 const posts = await getBlogPosts();
 const slugMap = new Map(posts.map((post) => [post.id, post.data]));
 function getTitle(id: string) {

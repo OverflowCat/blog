@@ -12,7 +12,7 @@ export interface Props {
 
 const lang = Astro.props.lang ?? "zh";
 const slug = Astro.props.slug ?? Astro.url.pathname.replace(/^\/|\/$/g, "");
-const comments = getComments(slug);
+const comments = await getComments(slug);
 
 const t = _t(lang);
 ---

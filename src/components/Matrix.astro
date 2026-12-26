@@ -20,9 +20,7 @@ export interface Props {
     };
 }
 
-let posts = (await getBlogPosts()).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+let posts = await getBlogPosts();
 
 const { type = false, name = false, title, bar } = Astro.props;
 const t = _t("cmn");

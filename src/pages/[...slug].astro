@@ -13,21 +13,18 @@ import { render } from "astro:content";
 import "@/styles/manchu.less";
 
 export async function getStaticPaths() {
-  const posts = (await getBlogPosts(true)).map((post) => {
-    const slug = post.id;
-    return {
-      params: { slug },
-      props: { slug, hant: false },
-    }
-  });
-  const hantPosts = posts.map((post) => {
-    const slug = post.props.slug;
-    return {
+  const posts = await getBlogPosts(true);
+  const originalPaths = posts.map(({ id: slug }) => ({
+    params: { slug },
+    props: { slug, hant: false },
+  }));
+  const hantPaths = posts
+    .filter((post) => post.data.hant === true)
+    .map(({ id: slug }) => ({
       params: { slug: `${slug}/hant/` },
-      props: { slug, hant: true }
-    }
-  });
-  return posts.concat(hantPosts);
+      props: { slug, hant: true },
+    }));
+  return originalPaths.concat(hantPaths);
 }
 
 export type Props = {

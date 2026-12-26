@@ -1,17 +1,24 @@
 import type { BlogPost } from "@/types";
 import { getCollection } from "astro:content";
 
-export async function getBlogPosts(includeDrafts = false) {
-	const posts = (await getCollection<"blog">("blog")).sort((a, b) => {
-		return b.data.date.getTime() - a.data.date.getTime();
-	});
+async function loadBlogPosts() {
+	const all = (await getCollection<"blog">("blog")).sort(
+		(a, b) => b.data.date.getTime() - a.data.date.getTime(),
+	);
+	return { all, published: all.filter((post) => post.data.draft !== true) };
+}
 
-	if (!includeDrafts) {
-		return posts.filter(
-			(post) => post.data.draft !== true,
-		);
-	}
-	return posts;
+let cachedPosts: ReturnType<typeof loadBlogPosts> | undefined;
+
+export async function getBlogPosts(includeDrafts = false) {
+	// Read the collection again in dev so Astro can supply updated entries.
+	const { all, published } = await (import.meta.env.DEV
+		? loadBlogPosts()
+		: (cachedPosts ??= loadBlogPosts().catch((error) => {
+				cachedPosts = undefined;
+				throw error;
+			})));
+	return (includeDrafts ? all : published).slice();
 }
 
 export function resolvePostId(url: string) {
