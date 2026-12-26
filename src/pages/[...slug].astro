@@ -19,7 +19,6 @@ export async function getStaticPaths() {
     props: { slug, hant: false },
   }));
   const hantPaths = posts
-    .filter((post) => post.data.hant === true)
     .map(({ id: slug }) => ({
       params: { slug: `${slug}/hant/` },
       props: { slug, hant: true },
@@ -35,6 +34,7 @@ export type Props = {
 const post = await getEntry("blog", Astro.props.slug);
 if (!post) throw new Error(`Post ${Astro.params.slug} not found at ${Astro.props.slug}. Check if slug is correct.`);
 const isHant = Astro.props.hant;
+if (isHant && post.data.hant === false) return Astro.redirect(`/${post.id}/`, 301);
 const content = await render(post);
 
 let title = post.data.title;
@@ -65,6 +65,7 @@ if (ogImage?.img) {
 
 import V5MdLayout from "@/pages/_v5-md-layout.astro";
 Astro.locals.noscript = post.data.noscript;
+Astro.locals.hant = post.data.hant === true;
 ---
 
 <Page

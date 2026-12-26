@@ -145,6 +145,6 @@ export const postSchemaGen = (ctx: SchemaContext) =>
 				if (data.math === "typst") if (data.vert !== true) data.vert = false;
 			}
 			if (data.vert === undefined) data.vert = false;
-			if (data.hant === undefined) data.hant = false;
+			if (data.hant === undefined) data.hant = true;
 			return data;
 		});

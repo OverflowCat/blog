@@ -83,7 +83,7 @@ assert(slogan, "slogan is undefined");
           <Mode
             float={false}
             vert={mode?.vert}
-            hant={mode?.hant}
+            hant={Astro.locals.hant === false ? false : mode?.hant}
             theme={mode?.theme}
           />
         )
