@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { maskIcons, maskIconUrl } from "@/scripts/mask-icons";
+
+interface Props extends Omit<HTMLAttributes<"span">, "style"> {
+  name: keyof typeof maskIcons;
+}
+
+const { name, class: className, ...attributes } = Astro.props;
+const iconUrl = maskIconUrl(maskIcons[name], import.meta.env.BASE_URL);
+---
+
+<span
+  {...attributes}
+  class:list={["mask-icon", className]}
+  style={{ "--icon-mask": `url("${iconUrl}")` }}
+></span>
+
+<style>
+  .mask-icon {
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    background-color: currentColor;
+    -webkit-mask: var(--icon-mask) center / contain no-repeat;
+    mask: var(--icon-mask) center / contain no-repeat;
+  }
+
+</style>

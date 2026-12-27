@@ -37,6 +37,7 @@ import svelte from "@astrojs/svelte";
 
 import { /* myLangs,  */rehypePipe } from "./src/scripts/rehype/common.ts";
 import { myRemarkPlugin } from "./src/scripts/remark/custom.ts";
+import { maskIconAssets } from "./src/scripts/vite/mask-icon-assets.ts";
 // import expressiveCode from "astro-expressive-code";
 
 // https://astro.build/config
@@ -59,6 +60,7 @@ export default defineConfig({
 		],
 	},
 	vite: {
+		plugins: [maskIconAssets()],
 		css: {
 			transformer: "postcss",
 			preprocessorOptions: {

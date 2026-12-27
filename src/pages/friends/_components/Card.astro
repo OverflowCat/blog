@@ -1,4 +1,6 @@
 ---
+import MaskIcon from "@/components/MaskIcon.astro";
+
 export interface Props {
 	id?: string;
 	title: string;
@@ -34,8 +36,10 @@ feed &&
     <div class="card-kicker">
       <span class="site-address">{link.replace(/^https?:\/\//i, "")}</span>
       <span class="site-features">
-        {feed && <i class="has-feed" role="img" aria-label="提供 RSS 订阅" title="提供 RSS 订阅" />}
-        {script && <i class="require-js" role="img" aria-label="需要 JavaScript" title="需要 JavaScript" />}
+        {feed && <MaskIcon name="rss" role="img" aria-label="提供 RSS 订阅" title="提供 RSS 订阅" />}
+        {script && (
+          <MaskIcon name="javascript" class="require-js" role="img" aria-label="需要 JavaScript" title="需要 JavaScript" />
+        )}
       </span>
     </div>
     {desc && <blockquote class="quote" set:html={desc} />}
@@ -223,12 +227,7 @@ feed &&
     font-size: 1rem;
   }
 
-  .has-feed {
-    @apply i-mdi:rss;
-  }
-
   .require-js {
-    @apply i-ic:round-javascript;
     opacity: 0;
     transition: opacity 0.6s;
   }

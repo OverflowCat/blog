@@ -1,5 +1,6 @@
 ---
 import Icon from "@/components/Icon.astro";
+import MaskIcon from "@/components/MaskIcon.astro";
 import DailyCalendar from "@/components/listing/DailyCalendar.astro";
 import AuthorInfo from "@/components/sidebar/AuthorInfo.astro";
 import Search from "@/components/sidebar/Search.astro";
@@ -34,7 +35,6 @@ const socialLinks = [
 		icon: "mdi:email",
 		label: "邮件",
 	},
-	{ href: "/atom.xml", icon: "mdi:rss", label: "RSS" },
 ];
 const t = _t(lang);
 ---
@@ -50,6 +50,9 @@ const t = _t(lang);
           </a>
         ))
       }
+      <a href="/atom.xml" aria-label="RSS" title="RSS">
+        <MaskIcon name="rss" aria-hidden="true" />
+      </a>
     </nav>
   </section>
 
